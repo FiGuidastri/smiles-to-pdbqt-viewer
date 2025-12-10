@@ -1,88 +1,115 @@
-# SMILES to PDBQT Viewer
 
-Aplicativo Streamlit para converter SMILES (Simplified Molecular Input Line Entry System) em modelos 3D interativos e arquivos PDBQT, comumente usados em docking molecular.
+# SMILES to PDBQT Viewer (com MGLTools via Docker)
 
-## 🧪 Funcionalidades
+Aplicativo Streamlit para converter SMILES em modelos 3D interativos e arquivos PDBQT compatíveis com AutoDock Vina, utilizando o MGLTools rodando em um serviço Docker separado.
 
--   **Entrada de SMILES:** Insira uma string SMILES para a molécula desejada.
--   **Visualização 3D Interativa:** Veja a estrutura 3D da molécula gerada diretamente no navegador, com a capacidade de girar e aplicar zoom.
--   **Geração de PDBQT:** Converte a molécula 3D em um arquivo no formato PDBQT.
--   **Download do Arquivo:** Baixe o arquivo PDBQT gerado para uso em ferramentas de docking molecular como o AutoDock Vina.
+---
 
-## 🛠 Dependências
+## Funcionalidades
 
-Este projeto utiliza as seguintes bibliotecas:
+- Entrada de SMILES para moléculas.
+- Visualização 3D interativa da molécula gerada.
+- Geração de arquivo `.pdbqt` usando o MGLTools para garantir compatibilidade total com AutoDock Vina.
+- Download do arquivo `.pdbqt` gerado.
 
--   **RDKit:** Para manipulação de moléculas, adição de hidrogênios e geração de coordenadas 3D.
--   **Open Babel:** Para a conversão final do formato `.mol` para `.pdbqt`.
--   **Streamlit:** Para a criação da interface web interativa.
--   **py3dmol:** Para a visualização 3D das moléculas no Streamlit.
+---
 
-## 🚀 Como Configurar e Rodar
+## Como Configurar e Rodar
 
-Siga os passos abaixo para configurar o ambiente e executar o aplicativo.
+### 1. Configurar o Serviço MGLTools via Docker
 
-### 1. Configuração do Ambiente Conda
+Este serviço roda o MGLTools (Python 2.7) em um container Docker, expondo uma API REST para preparar ligantes.
 
-É altamente recomendado usar o Conda para gerenciar o ambiente, pois o RDKit e o Open Babel possuem dependências nativas complexas que o Conda gerencia de forma eficiente.
+#### Passos:
 
-#### Opção A: Criar o ambiente manualmente
+1. Navegue até a pasta do serviço MGLTools (`mgltools_service`) que contém o `Dockerfile`, `app_mgltools.py` e `requirements.txt`.
 
-1.  **Crie um novo ambiente Conda:**
-    ```bash
-    conda create -n smiles_env python=3.10 -y
-    ```
-2.  **Ative o ambiente:**
-    ```bash
-    conda activate smiles_env
-    ```
-3.  **Instale as bibliotecas RDKit e Open Babel via Conda-Forge:**
-    ```bash
-    conda install -c conda-forge rdkit openbabel -y
-    ```
-4.  **Instale as bibliotecas Streamlit e py3dmol via Pip:**
-    ```bash
-    pip install streamlit py3dmol
-    ```
+2. Construa a imagem Docker:
 
-#### Opção B: Criar o ambiente usando `environment.yml`
+```bash
+docker build -t mgltools-service .
+```
 
-Se você tiver o arquivo `environment.yml` (fornecido abaixo), pode criar o ambiente com um único comando:
+3. Rode o container Docker:
 
-1.  **Crie o ambiente a partir do arquivo:**
-    ```bash
-    conda env create -f environment.yml
-    ```
-2.  **Ative o ambiente:**
-    ```bash
-    conda activate smiles_env
-    ```
+```bash
+docker run -d -p 5000:5000 --name mgltools-api mgltools-service
+```
 
-### 2. Estrutura do Projeto
+4. Verifique se o serviço está rodando acessando:
 
-Certifique-se de que seus arquivos estejam organizados da seguinte forma:
+```
+http://localhost:5000
+```
 
+---
+
+### 2. Configurar o Ambiente Python para o App Streamlit
+
+#### Criar e ativar ambiente Conda (recomendado):
+
+```bash
+conda create -n smiles_env python=3.10 -y
+conda activate smiles_env
+```
+
+#### Instalar dependências:
+
+```bash
+pip install streamlit rdkit-pypi py3dmol requests
+```
+
+> Nota: Caso tenha problemas com `rdkit-pypi`, instale o RDKit via Conda:
+
+```bash
+conda install -c conda-forge rdkit
+```
+
+---
+
+### 3. Rodar o App Streamlit
+
+1. Certifique-se de que o serviço Docker do MGLTools está rodando.
+
+2. Execute o app Streamlit:
+
+```bash
+streamlit run app.py
+```
+
+3. No navegador, insira o SMILES da molécula e clique em **Gerar Modelo 3D e PDBQT**.
+
+---
+
+## Estrutura do Projeto
+
+```
 smiles-to-pdbqt-viewer/
 │
-├── app.py
-├── environment.yml
-└── README.md
+├── app.py                 # Código do app Streamlit atualizado
+├── README.md              # Este arquivo
+└── mgltools_service/      # Pasta com Dockerfile e app do serviço MGLTools
+    ├── Dockerfile
+    ├── app_mgltools.py
+    └── requirements.txt
+```
 
+---
 
-### 3. Arquivo `environment.yml`
+## Dicas e Considerações
 
-Crie um arquivo chamado `environment.yml` na raiz do seu projeto com o seguinte conteúdo:
+- Certifique-se de que o Docker está instalado e funcionando corretamente.
+- O serviço MGLTools deve estar rodando antes de iniciar o app Streamlit.
+- Ajuste o endereço do serviço no `app.py` caso rode o serviço em outro host ou porta.
+- Para produção, considere adicionar autenticação e segurança na API do serviço MGLTools.
+- Teste os arquivos `.pdbqt` gerados para garantir compatibilidade com seu workflow.
 
-```yaml
-name: smiles_env
-channels:
-  - conda-forge
-  - defaults
-dependencies:
-  - python=3.10
-  - rdkit
-  - openbabel
-  - pip
-  - pip:
-    - streamlit
-    - py3dmol
+---
+
+## Contato
+
+Desenvolvido por FG Data
+
+---
+
+Se precisar de ajuda para configurar o Docker, o app ou qualquer outra coisa, estou à disposição!
