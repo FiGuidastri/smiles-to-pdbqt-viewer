@@ -1,8 +1,5 @@
 # SMILES to PDBQT Viewer
 
-![SMILES to PDBQT Viewer Screenshot](https://via.placeholder.com/800x400?text=SMILES+to+PDBQT+Viewer+Screenshot)
-*(Substitua esta imagem por uma captura de tela real do seu aplicativo)*
-
 Aplicativo Streamlit para converter SMILES (Simplified Molecular Input Line Entry System) em modelos 3D interativos e arquivos PDBQT, comumente usados em docking molecular.
 
 ## 🧪 Funcionalidades
